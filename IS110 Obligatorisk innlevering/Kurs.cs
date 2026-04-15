@@ -10,6 +10,7 @@ public class Kurs
     public string Navn { get; set; }
     public int Studiepoeng { get; set; }
     public int Maksplasser { get; set; }
+    public string Pensum { get; set; } //*** Legger til Pensum, som gir administrasjon tilgang til å endre og legge til pensum til kurs / emner
 
     public List<Student> Deltakere { get; private set; }
 
@@ -19,6 +20,7 @@ public class Kurs
         Navn = navn;
         Studiepoeng = studiepoeng;
         Maksplasser = maksplasser;
+        Pensum = "Ikke registrert"; //*** En standardverdi før administrasjon registrerer pensum
 
         Deltakere = new List<Student>();
     }
@@ -65,8 +67,36 @@ public class Kurs
         return false;
     }
 
+    public bool SettKarakter(Student student, string karakter)
+    {
+        if (student == null)
+            return false;
+
+        bool erPåmeldt = false; //*** Sjekker om student er påmeldt eller ikke i emnet.
+        foreach (var s in Deltakere)
+        {
+            if (s.StudentID == student.StudentID)
+            {
+                erPåmeldt = true; //*** Studenten = funnet, avslutter loopen.
+                break;
+            }
+        }
+
+        if (!erPåmeldt)
+            return false;
+
+        student.SettKarakter(Kode, karakter);
+        return true;
+    }
+
+    public void RegistrerPensum(string pensum)
+    {
+        if (!string.IsNullOrWhiteSpace(pensum))
+            Pensum = pensum;
+    }
+
     public override string ToString()
     {
-        return $"{Kode} - {Navn} ({Studiepoeng} sp) Plasser: {Deltakere.Count}/{Maksplasser}";
+        return $"{Kode} - {Navn} ({Studiepoeng} sp) Plasser: {Deltakere.Count}/{Maksplasser} | Pensum: {Pensum}";
     }
 }

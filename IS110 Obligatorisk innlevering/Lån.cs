@@ -1,4 +1,4 @@
-﻿using is110_obligatorisk_innlevering;
+﻿using IS110_Obligatorisk_innlevering;
 using System;
 using System.Collections.Generic;
 using System.Text;

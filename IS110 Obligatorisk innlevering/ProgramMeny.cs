@@ -1,24 +1,29 @@
-﻿using is110_obligatorisk_innlevering;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace IS110_Obligatorisk_innlevering;
 
 class Program
 {
-    static void Main() //Programmet starter HER
+    static void Main()
     {
-        var kursRegisteret = new KursRegisteret(); //Skaper kursregister
+        // -- Oppsett av systemet -----------------------
+        var kursRegisteret = new KursRegisteret();
+        var bibliotek = new Bibliotek();
+        var register = new Brukerregister();
 
-        var studenter = new List<Student> // Skaper studentregister/liste
-        {
-            new Student(1001, "Andreas Hemsort", "Andhem@uia.no"),
-            new Student(1002, "Thomas Holmsød", "Thohom@uia.no"),
-            new Utvekslingsstudent(1003, "Kate Smith", "Katsmi@uia.no", "HAR", "USA",
-                new DateTime(2026, 1, 15), new DateTime(2026, 5, 30))
-        };
+        //-- Studenter --------
+        register.RegistrerStudent(1001, "Andreas Hemsort", "andhem@uia.no", "andreas", "passord123");
+        register.RegistrerStudent(1002, "Thomas Holmsød", "thohom@uia.no", "thomas", "passord123");
+        register.RegistrerUtvekslingsstudent(2001, "Kate Smith", "katsmi@uia.no", "kate", "passord123", "Stanford", "USA",
+            new DateTime(2025, 8, 14),
+            new DateTime(2026, 5, 30));
 
-        var bibliotek = new Bibliotek(); //Liste med bøker i biblioteket
+        //-- Ansatte --------
+        register.RegistrerAnsatt(3001, "Freya Bibliotekar", "freya@uia.no", "freya", "passord123", Rolletype.Bibliotekar, "Bibliotek");
+        register.RegistrerAnsatt(3002, "Emil Faglærer", "emil@uia.no", "emil", "passord123", Rolletype.Faglærer, "IT");
+
+        //-- Bøker ----------------
         bibliotek.RegistrerBok(1, "Hello World and other lies we tell beginners", "Linda Martins", 2020, 10);
         bibliotek.RegistrerBok(2, "Git Push and break everything", "Christopher Mergeconflict", 2025, 10);
         bibliotek.RegistrerBok(3, "Koden virket igår", "Per Variabelsen", 2018, 10);
@@ -29,30 +34,189 @@ class Program
         bibliotek.RegistrerBok(8, "Today I Cried in the bathroom. Here's what it taught me about C#", "Bate Bat", 2025, 10);
         bibliotek.RegistrerBok(9, "Here is how to write 1000 words without saying anything", "Anthony Corporate", 2023, 10);
 
-        var ansatt = new List<Ansatt>
+        //--While loop = kjører til brukeren avslutter menyen ------------- 
+        bool kjør = true;
+        while (kjør)
         {
-            new Ansatt(3001, "Freya Bibliotekar", "Freya@uia.no", "Bibliotekar", "Bibliotek"),
-            new Ansatt(3002, "Emil Stormann", "Emil@uia.no", "Bok Mann", "Bibliotek"),
-            new Ansatt(3003, "Adis Madisen", "Adis@uia.no", "Bibliotek klovn", "Bibliotek")
-        };
+            Console.WriteLine("\n=== UNIVERSITETSYSTEM ===");
+            Console.WriteLine("[1] Logg inn");
+            Console.WriteLine("[2] Registrer ny bruker");
+            Console.WriteLine("[0] Avslutt");
+            Console.Write("Velg: ");
+            string valg = Console.ReadLine();
+
+            switch (valg)
+            {
+                case "1":
+                    Bruker bruker = MenyLoggInn(register);
+                    if (bruker != null)
+                        VisRiktigMeny(bruker, kursRegisteret, bibliotek, register);
+                    break;
+
+                case "2":
+                    MenyRegistrerNyBruker(register);
+                    break;
+
+                case "0":
+                    kjør = false;
+                    Console.WriteLine("Avslutter systemet. Ha en fin dag!");
+                    break;
+
+                default:
+                    Console.WriteLine("Ugyldig valg, prøv igjen.");
+                    break;
+            }
+        }
+    }
 
 
-        bool konsoll = true;
+//--Innlogging og registrering -------------------------------
 
-        while (konsoll) //Starter en loop med 10 valg
+    static Bruker MenyLoggInn(Brukerregister register)
+    {
+        Console.Write("Brukernavn: ");
+        string brukernavn = Console.ReadLine();
+
+        Console.Write("Passord: ");
+        string passord = Console.ReadLine();
+
+        return register.LoggInn(brukernavn, passord);
+    }
+
+    static void MenyRegistrerNyBruker(Brukerregister register)
+    {
+        Console.WriteLine("\n[1] Registrer som student");
+        Console.WriteLine("[2] Registrer som faglærer");
+        Console.WriteLine("[3] Registrer som bibliotekar");
+        Console.Write("Velg rolle: ");
+        string rolleValg = Console.ReadLine();
+
+        Console.Write("Navn: ");
+        string navn = Console.ReadLine();
+
+        Console.Write("E-post: ");
+        string epost = Console.ReadLine();
+
+        Console.Write("Brukernavn: ");
+        string brukernavn = Console.ReadLine();
+
+        Console.Write("Passord: ");
+        string passord = Console.ReadLine();
+
+        if (rolleValg == "1")
         {
-            Console.WriteLine("\n--- MENY ---");
-            Console.WriteLine("[1] Opprett Kurs");
-            Console.WriteLine("[2] Meld student til/fra kurs");
-            Console.WriteLine("[3] Print kurs og deltakere");
-            Console.WriteLine("[4] Søk på kurs");
+            int studentID = LesInt("StudentID: ");
+            bool ok = register.RegistrerStudent(studentID, navn, epost, brukernavn, passord);
+            Console.WriteLine(ok ? "Student registrert!" : "Kunne ikke registrere student.");
+        }
+        else if (rolleValg == "2")
+        {
+            int ansattID = LesInt("AnsattID: ");
+            bool ok = register.RegistrerAnsatt(ansattID, navn, epost, brukernavn, passord, Rolletype.Faglærer, "IT");
+            Console.WriteLine(ok ? "Faglærer registrert!" : "Kunne ikke registrere faglærer.");
+        }
+        else if (rolleValg == "3")
+        {
+            int ansattID = LesInt("AnsattID: ");
+            bool ok = register.RegistrerAnsatt(ansattID, navn, epost, brukernavn, passord, Rolletype.Bibliotekar, "Bibliotek");
+            Console.WriteLine(ok ? "Bibliotekar registrert!" : "Kunne ikke registrere bibliotekar.");
+        }
+        else
+        {
+            Console.WriteLine("Ugyldig valg.");
+        }
+    }
+
+//-- Rolle meny ---------------------------------------------------------------------------------------------
+
+    static void VisRiktigMeny(Bruker bruker, KursRegisteret kursRegisteret,
+                               Bibliotek bibliotek, Brukerregister register)
+    {
+        if (bruker is Student student)
+        {
+            StudentMeny(student, kursRegisteret, bibliotek);
+        }
+        else if (bruker is Ansatt ansatt)
+        {
+            if (ansatt.ErFaglærer())
+                FaglærerMeny(ansatt, kursRegisteret, bibliotek, register);
+            else if (ansatt.ErBibliotekar())
+                BibliotekarMeny(ansatt, bibliotek);
+            else
+                Console.WriteLine("Denne rollen har ingen meny ennå.");
+        }
+    }
+
+//--Student meny ------------------------------------------------------------------------------------
+
+    static void StudentMeny(Student student, KursRegisteret kursRegisteret, Bibliotek bibliotek)
+    {
+        bool loggetInn = true;
+        while (loggetInn)
+        {
+            Console.WriteLine($"\n--- STUDENTMENY ({student.Navn}) ---");
+            Console.WriteLine("[1] Meld meg på kurs");
+            Console.WriteLine("[2] Meld meg av kurs");
+            Console.WriteLine("[3] Se mine kurs");
+            Console.WriteLine("[4] Se mine karakterer");
             Console.WriteLine("[5] Søk på bok");
             Console.WriteLine("[6] Lån bok");
             Console.WriteLine("[7] Returner bok");
-            Console.WriteLine("[8] Registrer bok");
-            Console.WriteLine("[9] Vis alle bøker på lager");
-            Console.WriteLine("[0] Avslutt");
+            Console.WriteLine("[0] Logg ut");
+            Console.Write("Velg: ");
+            string valg = Console.ReadLine();
 
+            switch (valg)
+            {
+                case "1":
+                    MeldPåKurs(student, kursRegisteret);
+                    break;
+                case "2":
+                    MeldAvKurs(student, kursRegisteret);
+                    break;
+                case "3":
+                    VisMineKurs(student, kursRegisteret);
+                    break;
+                case "4":
+                    student.VisKarakterer();
+                    break;
+                case "5":
+                    MenySøkPåBok(bibliotek);
+                    break;
+                case "6":
+                    MenyLånBok(bibliotek, student);
+                    break;
+                case "7":
+                    MenyReturnertBok(bibliotek);
+                    break;
+                case "0":
+                    loggetInn = false;
+                    Console.WriteLine("Du er nå logget ut.");
+                    break;
+                default:
+                    Console.WriteLine("Ugyldig valg.");
+                    break;
+            }
+        }
+    }
+
+//--Faglærer meny -----------------------------------------------------------
+
+    static void FaglærerMeny(Ansatt ansatt, KursRegisteret kursRegisteret,
+                              Bibliotek bibliotek, Brukerregister register)
+    {
+        bool loggetInn = true;
+        while (loggetInn)
+        {
+            Console.WriteLine($"\n--- FAGLÆRERMENY ({ansatt.Navn}) ---");
+            Console.WriteLine("[1] Opprett kurs");
+            Console.WriteLine("[2] Søk på kurs");
+            Console.WriteLine("[3] Registrer pensum til kurs");
+            Console.WriteLine("[4] Sett karakter til student");
+            Console.WriteLine("[5] Søk på bok");
+            Console.WriteLine("[6] Lån bok");
+            Console.WriteLine("[7] Returner bok");
+            Console.WriteLine("[0] Logg ut");
             Console.Write("Velg: ");
             string valg = Console.ReadLine();
 
@@ -61,51 +225,79 @@ class Program
                 case "1":
                     MenyOpprettKurs(kursRegisteret);
                     break;
-
                 case "2":
-                    MenyMeldStudentTilFraKurs(kursRegisteret, studenter);
-                    break;
-
-                case "3":
-                    MenyPrintKursOgDeltakere(kursRegisteret);
-                    break;
-
-                case "4":
                     MenySøkPåKurs(kursRegisteret);
                     break;
-
+                case "3":
+                    MenyRegistrerPensum(kursRegisteret);
+                    break;
+                case "4":
+                    MenySettKarakter(kursRegisteret, register);
+                    break;
                 case "5":
                     MenySøkPåBok(bibliotek);
                     break;
-
                 case "6":
-                    MenyLånBok(bibliotek, studenter, ansatt);
+                    MenyLånBok(bibliotek, ansatt);
                     break;
-
                 case "7":
                     MenyReturnertBok(bibliotek);
                     break;
-
-                case "8":
-                    MenyRegistrerBok(bibliotek);
-                    break;
-
-                case "9":
-                    bibliotek.SkrivUtAlleBøker();
-                    break;
-
                 case "0":
-                    konsoll = false;
+                    loggetInn = false;
+                    Console.WriteLine("Du er nå logget ut.");
                     break;
-
                 default:
-                    Console.WriteLine("Ugyldig valg");
+                    Console.WriteLine("Ugyldig valg.");
                     break;
             }
         }
     }
 
-    static void MenyOpprettKurs(KursRegisteret kursRegisteret) //Ber om relevant info for studie oppretting. 
+ //---Bibliotek menyy ------------------------------------------------------
+
+    static void BibliotekarMeny(Ansatt ansatt, Bibliotek bibliotek)
+    {
+        bool loggetInn = true;
+        while (loggetInn)
+        {
+            Console.WriteLine($"\n--- BIBLIOTEKMENY ({ansatt.Navn}) ---");
+            Console.WriteLine("[1] Registrer bok");
+            Console.WriteLine("[2] Se aktive lån");
+            Console.WriteLine("[3] Se lånehistorikk");
+            Console.WriteLine("[4] Vis alle bøker");
+            Console.WriteLine("[0] Logg ut");
+            Console.Write("Velg: ");
+            string valg = Console.ReadLine();
+
+            switch (valg)
+            {
+                case "1":
+                    MenyRegistrerBok(bibliotek);
+                    break;
+                case "2":
+                    bibliotek.AktiveLån();
+                    break;
+                case "3":
+                    bibliotek.SkrivHistorikk();
+                    break;
+                case "4":
+                    bibliotek.SkrivUtAlleBøker();
+                    break;
+                case "0":
+                    loggetInn = false;
+                    Console.WriteLine("Du er nå logget ut.");
+                    break;
+                default:
+                    Console.WriteLine("Ugyldig valg.");
+                    break;
+            }
+        }
+    }
+
+    
+    // -- Menymetoder ----------
+    static void MenyOpprettKurs(KursRegisteret kursRegisteret)
     {
         Console.Write("Kurskode: ");
         string kode = Console.ReadLine();
@@ -113,204 +305,186 @@ class Program
         Console.Write("Navn: ");
         string navn = Console.ReadLine();
 
-        int sp = LesInt("Studiepoeng (tall): ");
-        int maks = LesInt("Maks plasser (tall): ");
+        int sp = LesInt("Studiepoeng: ");
+        int maks = LesInt("Maks plasser: ");
 
-        bool ok = kursRegisteret.OpprettKurs(kode, navn, sp, maks); //Kaller på kursRegisteret.OpprettKurs
-        Console.WriteLine(ok ? "Kurs opprettet." : "Kunne ikke opprette kurs (tomt eller duplikat funnet)."); //Ternary operator (if statement)
-    }
-
-    static void MenyMeldStudentTilFraKurs(KursRegisteret kursRegisteret, List<Student> studenter) //Oppmelding og framelding
-    {
-        Console.WriteLine("[1] Meld PÅ");
-        Console.WriteLine("[2] Meld AV");
-        Console.Write("Velg: ");
-        string valg = Console.ReadLine();
-
-        int studentID = LesInt("StudentID: ");
-
-        Console.Write("Kurskode: ");
-        string kurskode = Console.ReadLine();
-
-        Student student = FinnStudent(studenter, studentID);
-        if (student == null)
-        {
-            Console.WriteLine("Fant ikke student");
-            return;
-        }
-
-        Kurs kurs = kursRegisteret.FinnKurs(kurskode);
-        if (kurs == null)
-        {
-            Console.WriteLine("Fant ikke kurs.");
-            return;
-        }
-
-        if (valg == "1")
-        {
-            bool ok = kurs.MeldPaStudent(student);
-            Console.WriteLine(ok ? "Student meldt på" : "Kunne ikke melde på (fullt eller allerede meldt på).");
-        }
-        else if (valg == "2")
-        {
-            bool ok = kurs.MeldAvStudent(student);
-            Console.WriteLine(ok ? "Student meldt av" : "Kunne ikke melde av (student ikke funnet i kurset).");
-        }
-        else
-        {
-            Console.WriteLine("Ugyldig valg.");
-        }
-    }
-
-    static void MenyPrintKursOgDeltakere(KursRegisteret kursRegisteret)
-    {
-        if (kursRegisteret.KursListe.Count == 0)
-        {
-            Console.WriteLine("Ingen kurs registrert");
-            return;
-        }
-
-        foreach (var kurs in kursRegisteret.KursListe)
-        {
-            Console.WriteLine("\n" + kurs.ToString());
-
-            if (kurs.Deltakere.Count == 0)
-            {
-                Console.WriteLine("  Ingen deltakere.");
-            }
-            else
-            {
-                foreach (var s in kurs.Deltakere)
-                {
-                    Console.WriteLine($"  - {s.StudentID}: {s.Navn}");
-                }
-            }
-        }
+        bool ok = kursRegisteret.OpprettKurs(kode, navn, sp, maks);
+        Console.WriteLine(ok ? "Kurs opprettet." : "Kunne ikke opprette kurs (duplikat eller tomt felt).");
     }
 
     static void MenySøkPåKurs(KursRegisteret kursRegisteret)
     {
-        Console.Write("Søk på kurs via kode eller navn: ");
+        Console.Write("Søk (kode eller navn): ");
         string søk = Console.ReadLine();
 
-        // NB: Må matche navnet i KursRegisteret-klassen din (SøkKurs eller SokKurs)
         List<Kurs> treff = kursRegisteret.SøkKurs(søk);
 
         if (treff.Count == 0)
         {
-            Console.WriteLine("Ingen treff");
+            Console.WriteLine("Ingen treff.");
             return;
         }
 
-        Console.WriteLine("Treff:");
         foreach (var k in treff)
-        {
             Console.WriteLine(" - " + k.ToString());
+    }
+
+    static void MenyRegistrerPensum(KursRegisteret kursRegisteret)
+    {
+        Console.Write("Kurskode: ");
+        string kode = Console.ReadLine();
+
+        Kurs kurs = kursRegisteret.FinnKurs(kode);
+        if (kurs == null)
+        {
+            Console.WriteLine("Fant ikke kurset.");
+            return;
+        }
+
+        Console.Write("Pensum: ");
+        string pensum = Console.ReadLine();
+
+        kurs.RegistrerPensum(pensum);
+        Console.WriteLine("Pensum registrert.");
+    }
+
+    static void MenySettKarakter(KursRegisteret kursRegisteret, Brukerregister register)
+    {
+        Console.Write("Kurskode: ");
+        string kode = Console.ReadLine();
+
+        Kurs kurs = kursRegisteret.FinnKurs(kode);
+        if (kurs == null)
+        {
+            Console.WriteLine("Fant ikke kurset.");
+            return;
+        }
+
+        Console.Write("Studentens brukernavn: ");
+        string brukernavn = Console.ReadLine();
+
+        Bruker funnet = register.FinnBruker(brukernavn);
+        if (funnet == null || !(funnet is Student))
+        {
+            Console.WriteLine("Fant ikke studenten.");
+            return;
+        }
+
+        Student student = (Student)funnet;
+
+        Console.Write("Karakter (A-F): ");
+        string karakter = Console.ReadLine();
+
+        bool ok = kurs.SettKarakter(student, karakter);
+        Console.WriteLine(ok ? "Karakter satt." : "Studenten er ikke påmeldt dette kurset.");
+    }
+
+    static void MeldPåKurs(Student student, KursRegisteret kursRegisteret)
+    {
+        Console.Write("Kurskode: ");
+        string kode = Console.ReadLine();
+
+        Kurs kurs = kursRegisteret.FinnKurs(kode);
+        if (kurs == null)
+        {
+            Console.WriteLine("Fant ikke kurset.");
+            return;
+        }
+
+        bool ok = kurs.MeldPaStudent(student);
+        Console.WriteLine(ok ? "Du er nå påmeldt kurset." : "Kunne ikke melde på (fullt eller allerede påmeldt).");
+    }
+
+    static void MeldAvKurs(Student student, KursRegisteret kursRegisteret)
+    {
+        Console.Write("Kurskode: ");
+        string kode = Console.ReadLine();
+
+        Kurs kurs = kursRegisteret.FinnKurs(kode);
+        if (kurs == null)
+        {
+            Console.WriteLine("Fant ikke kurset.");
+            return;
+        }
+
+        bool ok = kurs.MeldAvStudent(student);
+        Console.WriteLine(ok ? "Du er nå avmeldt kurset." : "Du var ikke påmeldt dette kurset.");
+    }
+
+    static void VisMineKurs(Student student, KursRegisteret kursRegisteret)
+    {
+        if (student.Emnekoder.Count == 0)
+        {
+            Console.WriteLine("Du er ikke påmeldt noen kurs.");
+            return;
+        }
+
+        Console.WriteLine("\n--- Dine kurs ---");
+        foreach (string kode in student.Emnekoder)
+        {
+            Kurs kurs = kursRegisteret.FinnKurs(kode);
+            if (kurs != null)
+                Console.WriteLine(" - " + kurs.ToString());
+            else
+                Console.WriteLine($" - {kode} (kursinfo ikke tilgjengelig)");
         }
     }
 
     static void MenySøkPåBok(Bibliotek bibliotek)
     {
-        System.Console.Write("Søk (tittel/forfatter eller ID");
-        string input = System.Console.ReadLine();
+        Console.Write("Søk (tittel, forfatter eller ID): ");
+        string input = Console.ReadLine();
 
         int id;
-        if (int.TryParse(input, out id)) // Vi gjør tekst om til tall ved "TryParse".
+        if (int.TryParse(input, out id))
         {
             Bok bok = bibliotek.FinnBok(id);
-            System.Console.WriteLine(bok == null ? "Fant ingen bok" : bok.ToString());
+            Console.WriteLine(bok == null ? "Fant ingen bok med den ID-en." : bok.ToString());
             return;
         }
 
-        var treff = bibliotek.SøkBok(input);
+        List<Bok> treff = bibliotek.SøkBok(input);
         if (treff.Count == 0)
         {
-            System.Console.WriteLine("Ingen treff.");
+            Console.WriteLine("Ingen treff.");
             return;
         }
 
         foreach (var b in treff)
-            System.Console.WriteLine(b.ToString());
+            Console.WriteLine(b.ToString());
     }
 
-    static void MenyRegistrerBok(Bibliotek bibliotek)
-    {
-        int id = LesInt("ID: ");
-        System.Console.Write("Tittel: ");
-        string tittel = System.Console.ReadLine();
-
-        System.Console.Write("Forfatter: ");
-        string forfatter = System.Console.ReadLine();
-
-        int år = LesInt("År: ");
-        int antall = LesInt("Antall eksemplarer: ");
-
-        bool ok = bibliotek.RegistrerBok(id, tittel, forfatter, år, antall);
-        System.Console.WriteLine(ok ? "Bok registrert/oppdatert." : "Kunne ikke registrere bok.");
-    }
-
-    static void MenyLånBok(Bibliotek bibliotek, List<Student> studenter, List<Ansatt> ansatt)
+    static void MenyLånBok(Bibliotek bibliotek, Bruker låner)
     {
         int bokId = LesInt("Bok-ID: ");
-        Bruker låner = VelgLåner(studenter, ansatt);
-
-        if (låner == null)
-        {
-            System.Console.WriteLine("Fant ikke låner.");
-            return;
-        }
-
         bool ok = bibliotek.LånBok(bokId, låner);
-        System.Console.WriteLine(ok ? "Bok utlånt." : "Kunne ikke låne ut (finnes ikke / ikke tilgjengelig).");
-
-        System.Console.WriteLine("Aktive lån:");
-        bibliotek.AktiveLån();
+        Console.WriteLine(ok ? "Bok utlånt." : "Kunne ikke låne ut (finnes ikke eller ikke tilgjengelig).");
     }
 
     static void MenyReturnertBok(Bibliotek bibliotek)
     {
         int bokId = LesInt("Bok-ID som returneres: ");
-
         bool ok = bibliotek.ReturnerBok(bokId);
-        System.Console.WriteLine(ok ? "Bok returnert." : "Kunne ikke returnere (ingen aktivt lån funnet).");
-
-        System.Console.WriteLine("Aktive lån:");
-        bibliotek.AktiveLån();
+        Console.WriteLine(ok ? "Bok returnert." : "Ingen aktivt lån funnet på denne boken.");
     }
 
-    static Bruker VelgLåner(List<Student> studenter, List<Ansatt> ansatt)
+    static void MenyRegistrerBok(Bibliotek bibliotek)
     {
-        System.Console.WriteLine("[1] Student");
-        System.Console.WriteLine("[2] Ansatt");
-        System.Console.Write("Velg låner-type: ");
-        string valg = System.Console.ReadLine();
+        int id = LesInt("ID: ");
+        Console.Write("Tittel: ");
+        string tittel = Console.ReadLine();
 
-        if (valg == "1")
-        {
-            int id = LesInt("StudentID: ");
-            foreach (var s in studenter)
-                if (s.StudentID == id) return s;
-        }
-        else if (valg == "2")
-        {
-            int id = LesInt("AnsattID: ");
-            foreach (var a in ansatt)
-                if (a.AnsattID == id) return a;
-        }
+        Console.Write("Forfatter: ");
+        string forfatter = Console.ReadLine();
 
-        return null;
+        int år = LesInt("År: ");
+        int antall = LesInt("Antall eksemplarer: ");
+
+        bool ok = bibliotek.RegistrerBok(id, tittel, forfatter, år, antall);
+        Console.WriteLine(ok ? "Bok registrert." : "Kunne ikke registrere bok.");
     }
-
-    static Student FinnStudent(List<Student> studenter, int studentId)
-    {
-        foreach (var s in studenter)
-        {
-            if (s.StudentID == studentId)
-                return s;
-        }
-        return null;
-    }
-
+    
+    // -- Hjelpemetoder-----
     static int LesInt(string tekst)
     {
         while (true)
@@ -322,7 +496,7 @@ class Program
             if (int.TryParse(input, out tall))
                 return tall;
 
-            Console.WriteLine("Skriv et gyldig tall.");
+            Console.WriteLine("Ugyldig input — skriv et helt tall.");
         }
     }
 }

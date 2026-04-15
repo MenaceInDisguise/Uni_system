@@ -13,11 +13,13 @@ public class Utvekslingsstudent : Student
         int studentId,
         string navn,
         string epost,
+        string brukernavn,
+        string passord,
         string hjemuniversitet,
         string land,
         DateTime fraDato,
         DateTime tilDato
-        ) : base(studentId, navn, epost)
+        ) : base(studentId, navn, epost, brukernavn, passord) //*** La til brukernavn og passord, verdier som blir sendt opp til Student, og videre til Bruker.
     {
         Hjemuniversitet = hjemuniversitet;
         Land = land;

@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-namespace is110_obligatorisk_innlevering;
+namespace IS110_Obligatorisk_innlevering;
 
 public class Bok
 {

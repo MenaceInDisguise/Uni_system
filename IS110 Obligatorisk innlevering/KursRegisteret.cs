@@ -6,7 +6,7 @@ namespace IS110_Obligatorisk_innlevering;
 
 public class KursRegisteret
 {
-    public List<Kurs> KursListe { get; private set; }
+    public List<Kurs> KursListe { get; private set; } // Private set betyr klassen selv kan andre det, hensikten er: Andre deler av programmet kan se listen, men ikke endre/erstatte den.
 
     public KursRegisteret()
     {
@@ -24,7 +24,7 @@ public class KursRegisteret
                 return false;
         }
 
-        KursListe.Add(new Kurs(kode, navn, studiepoeng, maksplasser));
+        KursListe.Add(new Kurs(kode, navn, studiepoeng, maksplasser)); // Dersom loop er "TRUE" går den gjennom til KursListe.Add = Legger til kurs som ikke er ugyldig og som ikke er inkludert i listen
         return true;
     }
 
@@ -53,7 +53,7 @@ public class KursRegisteret
                 resultat.Add(k); // legger til kurset til lista
         }
 
-        return resultat; // Returnerer alle kursene som ble lagt til lista over her. 
+        return resultat; // Returnerer alle kursene som matcher søket i lista.
     }
 }
  
